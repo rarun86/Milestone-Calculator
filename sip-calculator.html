@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SIP Calculator</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --off: #f5f5f7;
+    --white: #ffffff;
+    --border: #d2d2d7;
+    --border-light: #e8e8ed;
+    --text: #1d1d1f;
+    --secondary: #6e6e73;
+    --tertiary: #aeaeb2;
+    --blue: #0071e3;
+    --blue-hover: #0077ed;
+    --green: #1d8348;
+    --green-bg: #f0faf4;
+    --amber: #b45309;
+    --amber-bg: #fffbeb;
+    --red: #9b1c1c;
+    --red-bg: #fef2f2;
+  }
+
+  body {
+    background: var(--off);
+    color: var(--text);
+    font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-weight: 400;
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+    padding-bottom: 80px;
+  }
+
+  nav {
+    background: rgba(255,255,255,0.85);
+    backdrop-filter: saturate(180%) blur(20px);
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+    border-bottom: 1px solid var(--border-light);
+    position: sticky; top: 0; z-index: 50;
+    padding: 0 48px;
+    display: flex; align-items: center;
+    height: 52px;
+  }
+  .nav-logo {
+    font-family: 'DM Serif Display', serif;
+    font-size: 17px; color: var(--text); letter-spacing: -0.3px;
+  }
+  .nav-logo em { font-style: italic; color: var(--blue); }
+
+  .hero {
+    text-align: center;
+    padding: 72px 24px 56px;
+    background: var(--white);
+    border-bottom: 1px solid var(--border-light);
+  }
+  .hero-eyebrow {
+    font-size: 12px; font-weight: 600;
+    letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--blue); margin-bottom: 16px;
+  }
+  .hero h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(36px, 6vw, 64px);
+    font-weight: 400; letter-spacing: -1.5px;
+    line-height: 1.05; color: var(--text); margin-bottom: 16px;
+  }
+  .hero h1 em { font-style: italic; color: var(--secondary); }
+  .hero p {
+    font-size: 17px; color: var(--secondary);
+    max-width: 380px; margin: 0 auto; line-height: 1.6;
+  }
+
+  .main { max-width: 960px; margin: 0 auto; padding: 48px 24px 0; }
+
+  .inputs-card {
+    background: var(--white);
+    border-radius: 18px;
+    border: 1px solid var(--border-light);
+    overflow: hidden;
+    margin-bottom: 32px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  }
+  .inputs-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .field {
+    padding: 28px 32px;
+    border-right: 1px solid var(--border-light);
+    transition: background 0.15s;
+  }
+  .field:last-of-type { border-right: none; }
+  .field:focus-within { background: #fafafe; }
+
+  .field label {
+    display: block;
+    font-size: 11px; font-weight: 600;
+    letter-spacing: 0.07em; text-transform: uppercase;
+    color: var(--tertiary); margin-bottom: 10px;
+  }
+  .input-row {
+    display: flex; align-items: baseline; gap: 4px;
+  }
+  .sym {
+    font-size: 22px; font-weight: 300;
+    color: var(--secondary); flex-shrink: 0; line-height: 1;
+  }
+  .field input {
+    border: none; outline: none; background: transparent;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 28px; font-weight: 500;
+    color: var(--text); width: 100%;
+    letter-spacing: -0.5px;
+    -moz-appearance: textfield;
+  }
+  .field input::-webkit-outer-spin-button,
+  .field input::-webkit-inner-spin-button { -webkit-appearance: none; }
+  .field .hint { margin-top: 6px; font-size: 12px; color: var(--tertiary); }
+
+  .inputs-footer {
+    border-top: 1px solid var(--border-light);
+    padding: 18px 32px;
+    display: flex; align-items: center; justify-content: space-between;
+    background: var(--off);
+  }
+  .summary { font-size: 13px; color: var(--secondary); }
+  .summary strong { color: var(--text); font-weight: 600; }
+
+  .calc-btn {
+    background: var(--blue); color: white;
+    border: none; border-radius: 980px;
+    padding: 10px 24px;
+    font-size: 14px; font-family: 'DM Sans', sans-serif; font-weight: 500;
+    cursor: pointer; transition: background 0.15s, transform 0.1s;
+    white-space: nowrap;
+  }
+  .calc-btn:hover { background: var(--blue-hover); }
+  .calc-btn:active { transform: scale(0.98); }
+
+  .table-card {
+    background: var(--white);
+    border-radius: 18px;
+    border: 1px solid var(--border-light);
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  }
+  .table-header {
+    padding: 24px 32px 20px;
+    border-bottom: 1px solid var(--border-light);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .table-header h2 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 20px; font-weight: 400; letter-spacing: -0.3px;
+  }
+  .legend { display: flex; gap: 16px; align-items: center; }
+  .legend-item {
+    display: flex; align-items: center; gap: 6px;
+    font-size: 11px; color: var(--secondary); font-weight: 500;
+  }
+  .dot {
+    width: 8px; height: 8px; border-radius: 50%;
+  }
+  .d-fast   { background: #16a34a; }
+  .d-medium { background: #2563eb; }
+  .d-slow   { background: #d97706; }
+  .d-vslow  { background: #dc2626; }
+
+  .table-scroll { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; min-width: 620px; }
+
+  thead th {
+    padding: 11px 18px;
+    text-align: center;
+    font-size: 11px; font-weight: 600;
+    letter-spacing: 0.06em; text-transform: uppercase;
+    color: var(--tertiary);
+    background: var(--off);
+    border-bottom: 1px solid var(--border-light);
+    white-space: nowrap;
+  }
+  thead th:first-child { text-align: left; padding-left: 32px; width: 130px; }
+  thead th:last-child  { padding-right: 32px; }
+
+  tbody tr {
+    border-bottom: 1px solid var(--border-light);
+    transition: background 0.1s;
+  }
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:hover { background: #fafafe; }
+
+  td { padding: 15px 18px; text-align: center; vertical-align: middle; }
+  td:first-child { text-align: left; padding-left: 32px; }
+  td:last-child  { padding-right: 32px; }
+
+  .m-label {
+    font-family: 'DM Serif Display', serif;
+    font-size: 17px; font-weight: 400; letter-spacing: -0.3px; color: var(--text);
+  }
+
+  .chip {
+    display: inline-flex; align-items: center; justify-content: center;
+    padding: 5px 12px; border-radius: 980px;
+    font-size: 13px; font-weight: 500; letter-spacing: -0.2px; white-space: nowrap;
+  }
+  .chip-fast   { background: var(--green-bg);   color: var(--green); }
+  .chip-medium { background: #eff6ff;            color: #1d4ed8; }
+  .chip-slow   { background: var(--amber-bg);   color: var(--amber); }
+  .chip-vslow  { background: var(--red-bg);     color: var(--red); }
+
+  .done-row td { opacity: 0.28; pointer-events: none; }
+
+  .checkmark {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 12px; color: var(--green); font-weight: 500;
+  }
+
+  .footnote {
+    text-align: center; margin-top: 24px;
+    font-size: 12px; color: var(--tertiary); line-height: 1.8;
+  }
+
+  @keyframes rise {
+    from { opacity:0; transform:translateY(10px); }
+    to   { opacity:1; transform:translateY(0); }
+  }
+  .table-card { animation: rise 0.4s cubic-bezier(0.16,1,0.3,1) both; }
+
+  @media (max-width: 680px) {
+    .inputs-grid { grid-template-columns: 1fr; }
+    .field { border-right: none; border-bottom: 1px solid var(--border-light); }
+    .field:last-of-type { border-bottom: none; }
+    nav { padding: 0 20px; }
+    .hero { padding: 48px 20px 40px; }
+    .table-header { flex-direction: column; align-items: flex-start; gap: 12px; }
+    .legend { flex-wrap: wrap; }
+    .inputs-footer { flex-direction: column; gap: 12px; }
+    .calc-btn { text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <span class="nav-logo">SIP <em>Milestone</em> Calculator</span>
+</nav>
+
+<div class="hero">
+  <p class="hero-eyebrow">Wealth Planning</p>
+  <h1>How long to your<br><em>next crore?</em></h1>
+  <p>Enter your details. See exactly when you cross each milestone.</p>
+</div>
+
+<div class="main">
+
+  <div class="inputs-card">
+    <div class="inputs-grid">
+      <div class="field">
+        <label>Current Portfolio Value</label>
+        <div class="input-row">
+          <span class="sym">₹</span>
+          <input type="number" id="lumpsum" value="0" min="0">
+        </div>
+        <div class="hint">Your corpus today</div>
+      </div>
+      <div class="field">
+        <label>Monthly SIP Amount</label>
+        <div class="input-row">
+          <span class="sym">₹</span>
+          <input type="number" id="sip" value="10000" min="0">
+        </div>
+        <div class="hint">Invested every month</div>
+      </div>
+      <div class="field">
+        <label>Yearly SIP Increment</label>
+        <div class="input-row">
+          <input type="number" id="increment" value="10" min="0" max="100" style="max-width:80px">
+          <span class="sym">%</span>
+        </div>
+        <div class="hint">Step-up each year</div>
+      </div>
+    </div>
+    <div class="inputs-footer">
+      <span class="summary" id="summary">—</span>
+      <button class="calc-btn" onclick="calculate()">Calculate</button>
+    </div>
+  </div>
+
+  <div class="table-card" id="tableCard">
+    <div class="table-header">
+      <h2>Years to Milestone</h2>
+      <div class="legend">
+        <span class="legend-item"><span class="dot d-fast"></span>Under 10y</span>
+        <span class="legend-item"><span class="dot d-medium"></span>10–18y</span>
+        <span class="legend-item"><span class="dot d-slow"></span>18–28y</span>
+        <span class="legend-item"><span class="dot d-vslow"></span>28y+</span>
+      </div>
+    </div>
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Milestone</th>
+            <th>6%</th>
+            <th>8%</th>
+            <th>10%</th>
+            <th>12%</th>
+            <th>15%</th>
+            <th>18%</th>
+          </tr>
+        </thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <p class="footnote">Compounding monthly &middot; SIP invested at start of each month &middot; Step-up applied annually</p>
+</div>
+
+<script>
+const milestones = [1e7,2e7,3e7,4e7,5e7,8e7,1e8,1.5e8];
+const labels     = ['1 Crore','2 Crore','3 Crore','4 Crore','5 Crore','8 Crore','10 Crore','15 Crore'];
+const rates      = [0.06,0.08,0.10,0.12,0.15,0.18];
+
+function yearsToReach(target, sip, incrPct, lump, rate) {
+  const mr = rate / 12;
+  let corpus = lump, s = sip;
+  for (let y = 1; y <= 60; y++) {
+    for (let m = 0; m < 12; m++) {
+      corpus = corpus * (1 + mr) + s;
+      if (corpus >= target) return (y-1) + (m+1)/12;
+    }
+    s *= (1 + incrPct/100);
+  }
+  return null;
+}
+
+function chipCls(y) {
+  if (y === null) return 'chip-vslow';
+  if (y <= 10)   return 'chip-fast';
+  if (y <= 18)   return 'chip-medium';
+  if (y <= 28)   return 'chip-slow';
+  return 'chip-vslow';
+}
+
+function fmt(y) {
+  if (y === null) return '>60y';
+  const yr = Math.floor(y), mo = Math.round((y-yr)*12);
+  if (mo===0) return `${yr}y`;
+  if (yr===0) return `${mo}m`;
+  return `${yr}y ${mo}m`;
+}
+
+function fmtInr(v) { return Number(v).toLocaleString('en-IN'); }
+
+function calculate() {
+  const sip  = parseFloat(document.getElementById('sip').value)      || 0;
+  const inc  = parseFloat(document.getElementById('increment').value) || 0;
+  const lump = parseFloat(document.getElementById('lumpsum').value)   || 0;
+
+  const tbody = document.getElementById('tableBody');
+  tbody.innerHTML = '';
+
+  milestones.forEach((target, i) => {
+    const crossed = lump >= target;
+    const tr = document.createElement('tr');
+    if (crossed) tr.classList.add('done-row');
+
+    let html = `<td><div class="m-label">${labels[i]}</div></td>`;
+
+    if (crossed) {
+      html += `<td colspan="6" style="text-align:left;padding-left:20px">
+        <span class="checkmark">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+            <circle cx="7" cy="7" r="6.5" stroke="#16a34a" stroke-opacity="0.5"/>
+            <path d="M4 7l2 2 4-4" stroke="#16a34a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          Already achieved
+        </span>
+      </td>`;
+    } else {
+      rates.forEach(r => {
+        const y = yearsToReach(target, sip, inc, lump, r);
+        html += `<td><span class="chip ${chipCls(y)}">${fmt(y)}</span></td>`;
+      });
+    }
+
+    tr.innerHTML = html;
+    tbody.appendChild(tr);
+  });
+
+  document.getElementById('summary').innerHTML =
+    `<strong>₹${fmtInr(lump)}</strong> portfolio &nbsp;&middot;&nbsp; <strong>₹${fmtInr(sip)}/mo</strong> SIP &nbsp;&middot;&nbsp; <strong>${inc}%</strong> step-up`;
+
+  const card = document.getElementById('tableCard');
+  card.style.animation = 'none';
+  void card.offsetHeight;
+  card.style.animation = '';
+}
+
+['sip','increment','lumpsum'].forEach(id =>
+  document.getElementById(id).addEventListener('input', calculate)
+);
+
+calculate();
+</script>
+</body>
+</html>
